@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TableTap — QR Ordering + Live Kitchen Board</title>
+<meta name="description" content="TableTap: QR menu ordering for hotels and cafes with token tracking, mid-meal add-ons, UPI verification codes and a live kitchen/counter board.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e241b;--panel:#123128;--panel2:#173d31;--cream:#f7f1e3;--paper:#fffaf0;--ink:#17251e;--gold:#e8b34b;--gold2:#c98f2b;--green:#2fbf71;--red:#ff5d5d;--amber:#ffb020;--muted:#9db8ab;--serif:'Fraunces',Georgia,serif;--sans:'Outfit',system-ui,sans-serif}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--sans);background:radial-gradient(1100px 600px at 15% -10%,#1d4d3a,transparent),radial-gradient(900px 500px at 95% 0,#3a2c10,transparent),var(--bg);color:var(--cream);min-height:100dvh}
+button{font-family:var(--sans);cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1.1rem 2rem;flex-wrap:wrap}
+.logo{font-family:var(--serif);font-size:2rem;font-weight:700;letter-spacing:.02em}
+.logo i{color:var(--gold);font-style:normal}
+.logo small{display:block;font-family:var(--sans);font-size:.62rem;letter-spacing:.38em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.top-actions{display:flex;gap:.7rem;flex-wrap:wrap}
+.chip-btn{background:#ffffff14;color:var(--cream);border:1px solid #ffffff2a;border-radius:999px;padding:.7rem 1.3rem;font-weight:600;transition:all .25s}
+.chip-btn:hover{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+.hero{padding:.4rem 2rem 1.4rem;max-width:80rem}
+.hero h1{font-family:var(--serif);font-size:clamp(2.2rem,4.6vw,3.8rem);line-height:1.05;font-weight:700}
+.hero h1 em{color:var(--gold)}
+.hero p{color:var(--muted);font-weight:300;line-height:1.7;margin-top:.7rem;max-width:46rem}
+.demo-grid{display:grid;grid-template-columns:400px 1fr;gap:1.6rem;padding:0 2rem 2.4rem;align-items:start;max-width:110rem;margin:0 auto}
+.panel-label{font-size:.66rem;letter-spacing:.36em;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:.8rem;display:flex;align-items:center;gap:.6rem}
+.panel-label::after{content:'';flex:1;height:1px;background:#ffffff22}
+/* phone */
+.phone{background:var(--paper);color:var(--ink);border-radius:42px;padding:1.1rem;box-shadow:0 40px 80px rgba(0,0,0,.5),inset 0 0 0 3px #00000014;position:sticky;top:1rem}
+.phone-head{background:linear-gradient(140deg,#14532d,#1d7a4a);color:#fff;border-radius:30px;padding:1.3rem 1.3rem 1.1rem;position:relative;overflow:hidden}
+.phone-head::after{content:'';position:absolute;right:-40px;top:-40px;width:150px;height:150px;border-radius:50%;background:#e8b34b33}
+.phone-head .cafe{font-family:var(--serif);font-size:1.55rem;font-weight:700}
+.phone-head .sub{font-size:.8rem;opacity:.85;font-weight:300;margin-top:.2rem}
+.qr-row{display:flex;gap:.8rem;align-items:center;margin-top:1rem;background:#ffffff1c;border:1px solid #ffffff33;border-radius:18px;padding:.7rem .9rem;position:relative;z-index:1}
+.qr{width:52px;height:52px;flex:none;background:#fff;border-radius:10px;display:grid;place-items:center}
+.qr-row b{font-size:.92rem}.qr-row span{display:block;font-size:.74rem;opacity:.85;font-weight:300}
+.qr-row select{margin-left:auto;border:none;border-radius:999px;padding:.55rem .8rem;font-family:var(--sans);font-weight:700;background:var(--gold);color:var(--ink)}
+.field{margin-top:1rem}
+.field label{display:block;font-size:.64rem;letter-spacing:.3em;text-transform:uppercase;font-weight:700;opacity:.55;margin-bottom:.45rem}
+.field input{width:100%;padding:.9rem 1.05rem;border-radius:16px;border:1.5px solid #0000001f;background:#fff;font-family:var(--sans);font-size:1rem}
+.cats{display:flex;gap:.5rem;margin:1.1rem 0 .8rem;flex-wrap:wrap}
+.cat{border:1.5px solid #00000022;background:#fff;border-radius:999px;padding:.55rem 1.05rem;font-weight:600;font-size:.85rem;min-height:42px}
+.cat[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.menu{display:grid;gap:.65rem;max-height:340px;overflow:auto;padding-right:.2rem}
+.item{display:flex;gap:.85rem;align-items:center;background:#fff;border:1px solid #00000010;border-radius:20px;padding:.8rem .9rem}
+.item .thumb{width:52px;height:52px;border-radius:16px;flex:none;display:grid;place-items:center;font-size:1.55rem}
+.item b{font-size:.98rem;display:block}
+.item span{font-size:.78rem;opacity:.6;font-weight:300;display:block;line-height:1.35}
+.item .price{font-weight:800;margin-top:.2rem;font-size:.9rem}
+.add{margin-left:auto;flex:none;background:var(--ink);color:#fff;border:none;border-radius:999px;padding:.65rem 1.15rem;font-weight:700;min-height:44px;transition:all .25s}
+.add:hover{background:#1d7a4a}
+.stepper{display:flex;align-items:center;gap:.65rem;margin-left:auto;flex:none}
+.stepper button{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--ink);background:#fff;font-size:1.1rem;font-weight:700}
+.stepper b{min-width:1.2rem;text-align:center}
+.cart-box{margin-top:1.1rem;background:#f1e8d2;border-radius:22px;padding:1.05rem 1.15rem}
+.cart-box h4{font-family:var(--serif);font-size:1.15rem;margin-bottom:.5rem}
+.cart-line{display:flex;justify-content:space-between;font-size:.9rem;padding:.28rem 0;font-weight:400}
+.cart-line span{opacity:.65}
+.cart-total{display:flex;justify-content:space-between;font-weight:800;font-size:1.05rem;border-top:1.5px dashed #00000030;margin-top:.55rem;padding-top:.65rem}
+.empty-cart{font-size:.88rem;opacity:.6;font-weight:300}
+.pay-row{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:1rem}
+.pay{border:2px solid #0000001c;background:#fff;border-radius:18px;padding:.9rem .8rem;text-align:left;transition:all .25s}
+.pay b{display:block;font-size:.95rem}
+.pay span{font-size:.74rem;opacity:.6;font-weight:300;line-height:1.4;display:block;margin-top:.2rem}
+.pay[aria-pressed="true"]{border-color:#1d7a4a;background:#e9f7ee}
+.place{width:100%;margin-top:1rem;background:linear-gradient(120deg,#1d7a4a,#14532d);color:#fff;border:none;border-radius:999px;padding:1.1rem;font-size:1rem;font-weight:800;transition:all .3s;min-height:54px}
+.place:hover{transform:translateY(-2px);box-shadow:0 16px 30px rgba(20,83,45,.35)}
+.place:disabled{opacity:.45;transform:none;box-shadow:none;cursor:not-allowed}
+.token-card{margin-top:1rem;background:var(--ink);color:var(--cream);border-radius:24px;padding:1.2rem;display:none}
+.token-card.show{display:block;animation:pop .5s cubic-bezier(.22,1,.36,1)}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.98)}}
+.token-card .tno{font-family:var(--serif);font-size:2.5rem;font-weight:700;color:var(--gold);line-height:1}
+.token-card .tmeta{font-size:.82rem;opacity:.8;font-weight:300;margin-top:.35rem;line-height:1.6}
+.upi-code{margin-top:.9rem;background:#ffffff14;border:1.5px dashed var(--gold);border-radius:16px;padding:.85rem 1rem;text-align:center}
+.upi-code span{display:block;font-size:.62rem;letter-spacing:.3em;text-transform:uppercase;opacity:.75}
+.upi-code b{font-size:1.7rem;letter-spacing:.14em;color:var(--gold)}
+.status-track{display:flex;gap:.4rem;margin-top:1rem}
+.status-track i{flex:1;height:6px;border-radius:99px;background:#ffffff2a}
+.status-track i.on{background:var(--green)}
+.status-text{font-size:.82rem;margin-top:.55rem;font-weight:600}
+.addon-btn{width:100%;margin-top:.95rem;background:var(--gold);color:var(--ink);border:none;border-radius:999px;padding:.95rem;font-weight:800;min-height:50px}
+/* management */
+.board{background:linear-gradient(165deg,var(--panel2),var(--panel));border:1px solid #ffffff1c;border-radius:34px;padding:1.5rem;box-shadow:0 40px 80px rgba(0,0,0,.45)}
+.alert-bar{display:none;align-items:center;gap:.9rem;background:linear-gradient(120deg,#7a1d1d,#a42626);border:1px solid #ff8a8a66;border-radius:20px;padding:1rem 1.2rem;margin-bottom:1.2rem;animation:pulse 1.6s ease-in-out infinite}
+.alert-bar.show{display:flex}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(255,93,93,.18)}}
+.alert-dot{width:14px;height:14px;border-radius:50%;background:#fff;flex:none;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.25}}
+.alert-bar b{font-size:1.02rem}
+.alert-bar span{font-size:.82rem;opacity:.88;font-weight:300;display:block}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem;margin-bottom:1.2rem}
+.stat{background:#ffffff0d;border:1px solid #ffffff18;border-radius:20px;padding:1rem 1.1rem}
+.stat b{font-family:var(--serif);font-size:1.9rem;display:block;color:var(--gold)}
+.stat span{font-size:.62rem;letter-spacing:.26em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.filters{display:flex;gap:.55rem;flex-wrap:wrap;margin-bottom:1.1rem}
+.filter{background:#ffffff10;color:var(--cream);border:1px solid #ffffff26;border-radius:999px;padding:.65rem 1.2rem;font-weight:600;font-size:.86rem;min-height:44px}
+.filter[aria-pressed="true"]{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+.orders{display:grid;gap:1rem}
+.order{background:var(--paper);color:var(--ink);border-radius:26px;padding:1.25rem 1.35rem;box-shadow:0 18px 40px rgba(0,0,0,.3);border-left:8px solid var(--amber)}
+.order.served{opacity:.62;border-left-color:var(--green)}
+.order-head{display:flex;align-items:center;gap:.9rem;flex-wrap:wrap}
+.token-badge{background:var(--ink);color:var(--gold);font-family:var(--serif);font-weight:700;font-size:1.25rem;border-radius:14px;padding:.45rem .95rem}
+.order-head b{font-size:1.08rem}
+.order-head .meta{font-size:.8rem;opacity:.6;font-weight:300}
+.pill{margin-left:auto;font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;font-weight:800;border-radius:999px;padding:.5rem .95rem}
+.pill.new{background:#ffe3e3;color:#a42626}.pill.preparing{background:#fff1d6;color:#92600a}
+.pill.ready{background:#dcf5e6;color:#146c3c}.pill.served{background:#e7e7e7;color:#555}
+.order-items{margin:.85rem 0;display:grid;gap:.3rem}
+.order-items div{display:flex;justify-content:space-between;font-size:.93rem}
+.order-items .addon-tag{font-size:.66rem;font-weight:800;letter-spacing:.14em;color:#92600a;background:#fff1d6;border-radius:999px;padding:.18rem .6rem;margin-left:.5rem;text-transform:uppercase}
+.order-foot{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;border-top:1.5px dashed #00000022;padding-top:.95rem}
+.pay-tag{font-size:.8rem;font-weight:700;border-radius:999px;padding:.55rem 1rem}
+.pay-tag.upi{background:#e3ecff;color:#1d4ed8}.pay-tag.cash{background:#fff1d6;color:#92600a}
+.pay-tag.paid{background:#dcf5e6;color:#146c3c}
+.order-total{font-weight:800;font-size:1.05rem}
+.verify{display:flex;gap:.45rem;margin-left:auto}
+.verify input{width:128px;padding:.65rem .8rem;border-radius:12px;border:1.5px solid #0000002a;font-family:var(--sans);font-weight:700;text-transform:uppercase}
+.act{background:var(--ink);color:#fff;border:none;border-radius:999px;padding:.72rem 1.35rem;font-weight:700;min-height:46px;transition:all .25s}
+.act:hover{background:#1d7a4a}
+.act.gold{background:var(--gold);color:var(--ink)}
+.act:disabled{opacity:.4;cursor:not-allowed}
+.no-orders{text-align:center;color:var(--muted);font-weight:300;padding:3rem 1rem;line-height:1.8}
+.how{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;padding:0 2rem 3rem;max-width:110rem;margin:0 auto}
+.how-card{background:#ffffff0a;border:1px solid #ffffff1a;border-radius:24px;padding:1.4rem}
+.how-card b{font-family:var(--serif);color:var(--gold);font-size:1.5rem;display:block;margin-bottom:.5rem}
+.how-card h4{font-size:1rem;margin-bottom:.4rem}
+.how-card p{font-size:.86rem;color:var(--muted);font-weight:300;line-height:1.65}
+.toast{position:fixed;bottom:1.5rem;left:50%;transform:translate(-50%,150%);background:var(--cream);color:var(--ink);padding:1rem 1.8rem;border-radius:999px;font-weight:700;z-index:60;box-shadow:0 24px 50px rgba(0,0,0,.45);transition:transform .5s cubic-bezier(.22,1,.36,1);max-width:92vw;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+@media(max-width:1050px){.demo-grid{grid-template-columns:1fr}.phone{position:static;max-width:430px;margin:0 auto;width:100%}.how{grid-template-columns:1fr 1fr}.stats{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.topbar,.hero{padding-left:1.1rem;padding-right:1.1rem}.demo-grid,.how{padding-left:1.1rem;padding-right:1.1rem}.how{grid-template-columns:1fr}.verify{margin-left:0;width:100%}.verify input{flex:1}}
+@media(prefers-reduced-motion:reduce){.alert-bar,.alert-dot{animation:none}}
+</style></head>
+<body>
+<header class="topbar">
+ <div class="logo">TableTap<i>.</i><small>QR Ordering · Live Kitchen</small></div>
+ <div class="top-actions">
+  <button class="chip-btn" id="seed-btn">Load demo rush</button>
+  <button class="chip-btn" id="reset-btn">Reset demo</button>
+ </div>
+</header>
+
+<section class="hero">
+ <h1>Scan. Order. <em>Token ready.</em></h1>
+ <p>Left side is the customer's phone after scanning the table QR. Right side is the live kitchen / counter board. Place an order on the phone and watch it land on the board instantly — pending alert stays on until the order is marked Served.</p>
+</section>
+
+<main class="demo-grid">
+ <!-- CUSTOMER -->
+ <div>
+  <p class="panel-label">Customer phone · QR menu</p>
+  <div class="phone">
+   <div class="phone-head">
+    <div class="cafe">Café Aroma</div>
+    <div class="sub">Hotel &amp; café ordering · powered by TableTap</div>
+    <div class="qr-row">
+     <div class="qr" aria-hidden="true"><svg width="38" height="38" viewBox="0 0 38 38"><rect x="2" y="2" width="12" height="12" fill="#17251e"/><rect x="5" y="5" width="6" height="6" fill="#fff"/><rect x="24" y="2" width="12" height="12" fill="#17251e"/><rect x="27" y="5" width="6" height="6" fill="#fff"/><rect x="2" y="24" width="12" height="12" fill="#17251e"/><rect x="5" y="27" width="6" height="6" fill="#fff"/><rect x="19" y="19" width="5" height="5" fill="#17251e"/><rect x="28" y="24" width="5" height="5" fill="#17251e"/><rect x="22" y="30" width="5" height="5" fill="#17251e"/><rect x="31" y="32" width="4" height="4" fill="#17251e"/></svg></div>
+     <div><b id="table-label">Table 7</b><span>QR scanned · menu unlocked</span></div>
+     <select id="table-select" aria-label="Change table">
+      <option>Table 3</option><option>Table 5</option><option selected>Table 7</option><option>Table 9</option><option>Counter</option>
+     </select>
+    </div>
+   </div>
+
+   <div class="field">
+    <label for="cust-name">Your name</label>
+    <input id="cust-name" type="text" placeholder="e.g. Rutvik" autocomplete="name">
+   </div>
+
+   <div class="cats" id="cats"></div>
+   <div class="menu" id="menu"></div>
+
+   <div class="cart-box">
+    <h4 id="cart-title">Your order</h4>
+    <div id="cart-lines"><p class="empty-cart">Add items from the menu above.</p></div>
+    <div class="cart-total"><span>Total</span><span id="cart-total">₹0</span></div>
+   </div>
+
+   <div class="pay-row" role="group" aria-label="Payment method">
+    <button class="pay" id="pay-upi" aria-pressed="true"><b>Pay online · UPI</b><span>Get a unique verification code for your payment note.</span></button>
+    <button class="pay" id="pay-cash" aria-pressed="false"><b>Cash at counter</b><span>Pay at the counter against your token number.</span></button>
+   </div>
+
+   <button class="place" id="place-btn" disabled>Place order</button>
+
+   <div class="token-card" id="token-card">
+    <div class="tno" id="token-no">T-101</div>
+    <div class="tmeta" id="token-meta"></div>
+    <div class="upi-code" id="upi-box"><span>UPI verification code · add in payment note</span><b id="upi-code">TT-0000</b></div>
+    <div class="status-track"><i id="st1"></i><i id="st2"></i><i id="st3"></i><i id="st4"></i></div>
+    <div class="status-text" id="status-text">Order received</div>
+    <button class="addon-btn" id="addon-btn">+ Add more items to this token</button>
+   </div>
+  </div>
+ </div>
+
+ <!-- MANAGEMENT -->
+ <div>
+  <p class="panel-label">Management · kitchen / counter live board</p>
+  <div class="board">
+   <div class="alert-bar" id="alert-bar" role="alert">
+    <div class="alert-dot"></div>
+    <div><b id="alert-title">Pending orders waiting</b><span id="alert-sub">Alert stays on until every order is Served.</span></div>
+   </div>
+   <div class="stats">
+    <div class="stat"><b id="stat-pending">0</b><span>Pending</span></div>
+    <div class="stat"><b id="stat-preparing">0</b><span>Preparing</span></div>
+    <div class="stat"><b id="stat-ready">0</b><span>Ready</span></div>
+    <div class="stat"><b id="stat-sales">₹0</b><span>Today sales</span></div>
+   </div>
+   <div class="filters" id="filters">
+    <button class="filter" data-filter="all" aria-pressed="true">All tokens</button>
+    <button class="filter" data-filter="pending" aria-pressed="false">Pending only</button>
+    <button class="filter" data-filter="upi" aria-pressed="false">UPI · verify code</button>
+    <button class="filter" data-filter="cash" aria-pressed="false">Cash at counter</button>
+    <button class="filter" data-filter="served" aria-pressed="false">Served</button>
+   </div>
+   <div class="orders" id="orders"></div>
+  </div>
+ </div>
+</main>
+
+<section class="how">
+ <div class="how-card"><b>01</b><h4>QR on every table</h4><p>Customer scans, menu opens with the table number locked in. Name + order, no app install, no waiter wait.</p></div>
+ <div class="how-card"><b>02</b><h4>Token number</h4><p>Every order gets a token like T-101. Mid-meal add-ons join the same token as a new round — one bill, one table.</p></div>
+ <div class="how-card"><b>03</b><h4>UPI code / cash filter</h4><p>Online UPI orders carry a unique verification code for the payment note. Cash orders filter separately for the counter.</p></div>
+ <div class="how-card"><b>04</b><h4>Persistent alert</h4><p>The board keeps alerting while any order is pending. It clears only when the last order is marked Served.</p></div>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const MENU=[
+ {id:'masala-dosa',cat:'Breakfast',name:'Masala Dosa',desc:'Crisp dosa, spiced potato, sambar + chutney',price:129,emoji:'🥞',bg:'#fdeeda'},
+ {id:'poha',cat:'Breakfast',name:'Indori Poha',desc:'Flattened rice, sev, pomegranate, lemon',price:79,emoji:'🍋',bg:'#fff3cf'},
+ {id:'paneer',cat:'Mains',name:'Paneer Butter Masala',desc:'Creamy tomato gravy, kasuri methi',price:249,emoji:'🍛',bg:'#ffe3d3'},
+ {id:'biryani',cat:'Mains',name:'Veg Biryani',desc:'Seeraga samba rice, raita, mirchi salan',price:219,emoji:'🍚',bg:'#e8f3e2'},
+ {id:'pasta',cat:'Mains',name:'Alfredo Pasta',desc:'White sauce, exotic veggies, garlic bread',price:269,emoji:'🍝',bg:'#f3e8ff'},
+ {id:'sandwich',cat:'Snacks',name:'Bombay Sandwich',desc:'Triple layer, mint chutney, beetroot',price:119,emoji:'🥪',bg:'#e2f0ff'},
+ {id:'fries',cat:'Snacks',name:'Peri Peri Fries',desc:'Crispy fries, peri peri dust',price:99,emoji:'🍟',bg:'#ffe9ec'},
+ {id:'cold-coffee',cat:'Drinks',name:'Cold Coffee',desc:'Blended, chocolate drizzle',price:149,emoji:'🧋',bg:'#efe6da'},
+ {id:'masala-chai',cat:'Drinks',name:'Masala Chai',desc:'Kadak, ginger + lemongrass',price:49,emoji:'☕',bg:'#fdeeda'},
+ {id:'mojito',cat:'Drinks',name:'Virgin Mint Mojito',desc:'Mint, lime, soda sparkle',price:129,emoji:'🍹',bg:'#dcf5e6'},
+ {id:'brownie',cat:'Desserts',name:'Sizzling Brownie',desc:'Hot brownie, vanilla scoop, chocolate sauce',price:179,emoji:'🍫',bg:'#efe6da'},
+ {id:'gulab',cat:'Desserts',name:'Gulab Jamun (4 pc)',desc:'Warm, rose syrup, pistachio',price:99,emoji:'🍮',bg:'#fff3cf'}];
+const CATS=['All','Breakfast','Mains','Snacks','Drinks','Desserts'];
+const STATUS=['new','preparing','ready','served'];
+const STATUS_LABEL={new:'New order',preparing:'Preparing',ready:'Ready to serve',served:'Served'};
+const state={cat:'All',cart:{},pay:'upi',orders:[],nextToken:101,myToken:null,addonMode:false,filter:'all'};
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const inr=n=>'₹'+n.toLocaleString('en-IN');
+const itemById=id=>MENU.find(m=>m.id===id);
+let toastTimer;
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),3000);}
+
+/* customer menu */
+CATS.forEach(c=>{
+ const b=document.createElement('button');b.className='cat';b.textContent=c;b.setAttribute('aria-pressed',c==='All');
+ b.addEventListener('click',()=>{state.cat=c;$$('#cats .cat').forEach(x=>x.setAttribute('aria-pressed',x.textContent===c));renderMenu();});
+ $('#cats').appendChild(b);
+});
+function renderMenu(){
+ const wrap=$('#menu');wrap.innerHTML='';
+ MENU.filter(m=>state.cat==='All'||m.cat===state.cat).forEach(m=>{
+  const qty=state.cart[m.id]||0;
+  const el=document.createElement('div');el.className='item';
+  el.innerHTML=`<div class="thumb" style="background:${m.bg}">${m.emoji}</div>
+   <div><b>${m.name}</b><span>${m.desc}</span><div class="price">${inr(m.price)}</div></div>
+   ${qty===0?`<button class="add">Add +</button>`:`<div class="stepper"><button aria-label="Decrease ${m.name}">−</button><b>${qty}</b><button aria-label="Increase ${m.name}">+</button></div>`}`;
+  if(qty===0)el.querySelector('.add').addEventListener('click',()=>{state.cart[m.id]=1;renderMenu();renderCart();});
+  else{const[minus,plus]=el.querySelectorAll('.stepper button');
+   minus.addEventListener('click',()=>{state.cart[m.id]--;if(state.cart[m.id]<1)delete state.cart[m.id];renderMenu();renderCart();});
+   plus.addEventListener('click',()=>{state.cart[m.id]=Math.min(20,state.cart[m.id]+1);renderMenu();renderCart();});}
+  wrap.appendChild(el);
+ });
+}
+function cartEntries(){return Object.entries(state.cart).map(([id,qty])=>({id,qty,...itemById(id)}));}
+function cartTotal(){return cartEntries().reduce((a,i)=>a+i.price*i.qty,0);}
+function renderCart(){
+ const entries=cartEntries(),wrap=$('#cart-lines');
+ $('#cart-title').textContent=state.addonMode&&state.myToken?`Add-on round · Token ${state.myToken}`:'Your order';
+ wrap.innerHTML=entries.length?entries.map(i=>`<div class="cart-line"><div>${i.name} <span>× ${i.qty}</span></div><b>${inr(i.price*i.qty)}</b></div>`).join(''):'<p class="empty-cart">Add items from the menu above.</p>';
+ $('#cart-total').textContent=inr(cartTotal());
+ const btn=$('#place-btn');
+ btn.disabled=!entries.length;
+ btn.textContent=state.addonMode&&state.myToken?`Add to token ${state.myToken} · ${inr(cartTotal())}`:`Place order · ${inr(cartTotal())}`;
+}
+$('#table-select').addEventListener('change',e=>{$('#table-label').textContent=e.target.value;toast('QR menu · '+e.target.value);});
+function setPay(p){state.pay=p;$('#pay-upi').setAttribute('aria-pressed',p==='upi');$('#pay-cash').setAttribute('aria-pressed',p==='cash');}
+$('#pay-upi').addEventListener('click',()=>setPay('upi'));
+$('#pay-cash').addEventListener('click',()=>setPay('cash'));
+
+function makeUpiCode(token){return 'TT-'+token.replace('T-','')+Math.floor(1000+Math.random()*9000);}
+$('#place-btn').addEventListener('click',()=>{
+ const entries=cartEntries();if(!entries.length)return;
+ const name=($('#cust-name').value||'').trim()||'Guest';
+ const table=$('#table-select').value;
+ if(state.addonMode&&state.myToken){
+  const order=state.orders.find(o=>o.token===state.myToken);
+  if(order&&order.status!=='served'){
+   const round=order.rounds+1;order.rounds=round;
+   entries.forEach(i=>order.items.push({name:i.name,qty:i.qty,price:i.price,round}));
+   order.total=order.items.reduce((a,i)=>a+i.price*i.qty,0);
+   order.status='new';order.addonPending=true;
+   toast(`Add-on round ${round} added to token ${order.token}`);
+  }
+  state.addonMode=false;state.cart={};renderMenu();renderCart();renderBoard();showMyToken();return;
+ }
+ const token='T-'+(state.nextToken++);
+ const order={token,name,table,items:entries.map(i=>({name:i.name,qty:i.qty,price:i.price,round:1})),
+  rounds:1,pay:state.pay,upiCode:state.pay==='upi'?makeUpiCode(token):null,
+  paid:false,status:'new',time:new Date(),addonPending:false};
+ order.total=order.items.reduce((a,i)=>a+i.price*i.qty,0);
+ state.orders.unshift(order);state.myToken=token;state.cart={};
+ renderMenu();renderCart();renderBoard();showMyToken();
+ toast(`Order placed · Token ${token} · ${table}`);
+});
+function showMyToken(){
+ const order=state.orders.find(o=>o.token===state.myToken);
+ const card=$('#token-card');if(!order){card.classList.remove('show');return;}
+ card.classList.add('show');
+ $('#token-no').textContent=order.token;
+ $('#token-meta').innerHTML=`${order.name} · ${order.table} · ${order.items.reduce((a,i)=>a+i.qty,0)} items · <b>${inr(order.total)}</b><br>${order.pay==='upi'?(order.paid?'UPI payment verified ✓':'Pay by UPI and add the code in the payment note'):'Cash at counter — pay against this token'}`;
+ $('#upi-box').style.display=order.pay==='upi'&&!order.paid?'block':'none';
+ $('#upi-code').textContent=order.upiCode||'';
+ const idx=STATUS.indexOf(order.status);
+ [1,2,3,4].forEach(n=>$('#st'+n).classList.toggle('on',n<=idx+1));
+ $('#status-text').textContent=order.status==='served'?'Served · enjoy your meal!':STATUS_LABEL[order.status]+(order.addonPending?' · add-on round in kitchen':'');
+ $('#addon-btn').style.display=order.status==='served'?'none':'block';
+ $('#addon-btn').textContent='+ Add more items to this token';
+}
+$('#addon-btn').addEventListener('click',()=>{
+ state.addonMode=true;state.cart={};renderMenu();renderCart();
+ toast('Pick add-on items — they join token '+state.myToken);
+ document.querySelector('.phone').scrollIntoView({behavior:'smooth',block:'start'});
+});
+
+/* management board */
+$$('#filters .filter').forEach(b=>b.addEventListener('click',()=>{
+ state.filter=b.dataset.filter;
+ $$('#filters .filter').forEach(x=>x.setAttribute('aria-pressed',x===b));renderBoard();
+}));
+function orderMatches(o){
+ if(state.filter==='pending')return o.status!=='served';
+ if(state.filter==='upi')return o.pay==='upi'&&!o.paid;
+ if(state.filter==='cash')return o.pay==='cash'&&!o.paid;
+ if(state.filter==='served')return o.status==='served';
+ return true;
+}
+function renderBoard(){
+ const pending=state.orders.filter(o=>o.status!=='served');
+ $('#alert-bar').classList.toggle('show',pending.length>0);
+ if(pending.length){
+  $('#alert-title').textContent=pending.length+' pending order'+(pending.length>1?'s':'')+' — '+pending.map(o=>o.token).join(', ');
+  $('#alert-sub').textContent='Persistent alert: stays on until every order is marked Served.';
+ }
+ $('#stat-pending').textContent=pending.length;
+ $('#stat-preparing').textContent=state.orders.filter(o=>o.status==='preparing').length;
+ $('#stat-ready').textContent=state.orders.filter(o=>o.status==='ready').length;
+ $('#stat-sales').textContent=inr(state.orders.reduce((a,o)=>a+o.total,0));
+ const wrap=$('#orders');wrap.innerHTML='';
+ const list=state.orders.filter(orderMatches);
+ if(!list.length){wrap.innerHTML='<div class="no-orders">No tokens in this view.<br>Place an order on the customer phone to see it land here live.</div>';return;}
+ list.forEach(o=>{
+  const el=document.createElement('article');el.className='order'+(o.status==='served'?' served':'');
+  const time=o.time.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});
+  el.innerHTML=`
+   <div class="order-head"><span class="token-badge">${o.token}</span>
+    <div><b>${o.name}</b><div class="meta">${o.table} · ${time} · ${o.rounds} round${o.rounds>1?'s':''}</div></div>
+    <span class="pill ${o.status}">${STATUS_LABEL[o.status]}</span></div>
+   <div class="order-items">${o.items.map(i=>`<div><span>${i.name} × ${i.qty}${i.round>1?`<span class="addon-tag">Add-on R${i.round}</span>`:''}</span><b>${inr(i.price*i.qty)}</b></div>`).join('')}</div>
+   <div class="order-foot">
+    ${o.paid?`<span class="pay-tag paid">Paid ✓ ${o.pay==='upi'?'UPI':'Cash'}</span>`
+      :o.pay==='upi'?`<span class="pay-tag upi">UPI · code ${o.upiCode}</span>`
+      :`<span class="pay-tag cash">Cash at counter</span>`}
+    <span class="order-total">${inr(o.total)}</span>
+    <div class="verify"></div>
+   </div>`;
+  const actions=el.querySelector('.verify');
+  if(!o.paid&&o.pay==='upi'){
+   const input=document.createElement('input');input.placeholder='Enter code';input.setAttribute('aria-label','UPI verification code for '+o.token);
+   const btn=document.createElement('button');btn.className='act gold';btn.textContent='Verify UPI';
+   btn.addEventListener('click',()=>{
+    if(input.value.trim().toUpperCase()===o.upiCode){o.paid=true;toast(o.token+' UPI verified · '+inr(o.total));}
+    else{toast('Code mismatch for '+o.token+' — check the payment note');input.focus();return;}
+    renderBoard();showMyToken();
+   });
+   actions.append(input,btn);
+  }
+  if(!o.paid&&o.pay==='cash'){
+   const btn=document.createElement('button');btn.className='act gold';btn.textContent='Cash received';
+   btn.addEventListener('click',()=>{o.paid=true;toast(o.token+' cash received · '+inr(o.total));renderBoard();showMyToken();});
+   actions.appendChild(btn);
+  }
+  if(o.status!=='served'){
+   const next=STATUS[STATUS.indexOf(o.status)+1];
+   const btn=document.createElement('button');btn.className='act';
+   btn.textContent=next==='preparing'?'Start preparing':next==='ready'?'Mark ready':'Mark served';
+   btn.addEventListener('click',()=>{
+    o.status=next;if(next==='served')o.addonPending=false;
+    toast(o.token+' → '+STATUS_LABEL[next]);renderBoard();showMyToken();
+   });
+   actions.appendChild(btn);
+  }
+  wrap.appendChild(el);
+ });
+}
+
+/* demo seed / reset */
+function seedOrder(name,table,pay,ids,status,paid){
+ const token='T-'+(state.nextToken++);
+ const items=ids.map(([id,qty])=>{const m=itemById(id);return{name:m.name,qty,price:m.price,round:1};});
+ const o={token,name,table,items,rounds:1,pay,upiCode:pay==='upi'?makeUpiCode(token):null,paid:!!paid,status,time:new Date(),addonPending:false};
+ o.total=items.reduce((a,i)=>a+i.price*i.qty,0);state.orders.unshift(o);return o;
+}
+$('#seed-btn').addEventListener('click',()=>{
+ seedOrder('Priya','Table 3','upi',[['masala-dosa',2],['masala-chai',2]],'preparing',true);
+ seedOrder('Amit','Table 5','cash',[['paneer',1],['biryani',1],['mojito',2]],'new',false);
+ seedOrder('Sneha','Counter','upi',[['cold-coffee',1],['brownie',1]],'ready',false);
+ renderBoard();toast('Demo rush loaded · 3 live tokens on the board');
+});
+$('#reset-btn').addEventListener('click',()=>{
+ state.orders=[];state.cart={};state.myToken=null;state.addonMode=false;state.nextToken=101;
+ renderMenu();renderCart();renderBoard();showMyToken();toast('Demo reset');
+});
+renderMenu();renderCart();renderBoard();
+</script>
+</body></html>
